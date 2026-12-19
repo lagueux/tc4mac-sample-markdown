@@ -7,11 +7,25 @@ import Foundation
 /// (and themes it for light/dark, so this emits no colors).
 public enum MarkdownRenderer {
     public static func html(from markdown: String) -> String {
+        (try? convert(markdown, checkCancellation: false))
+            ?? wrap("<pre>\(escaped(markdown))</pre>")
+    }
+
+    /// Converts Markdown to HTML while checking `Task.checkCancellation()`
+    /// between lines and runs so `PluginServer` can abort a long render when
+    /// the host sends `cancel`.
+    public static func render(_ markdown: String) throws -> String {
+        try convert(markdown, checkCancellation: true)
+    }
+
+    private static func convert(_ markdown: String, checkCancellation: Bool) throws -> String {
+        if checkCancellation { try Task.checkCancellation() }
         let options = AttributedString.MarkdownParsingOptions(
             allowsExtendedAttributes: false,
             interpretedSyntax: .full,
             failurePolicy: .returnPartiallyParsedIfPossible)
-        let stripped = strippingRawHTML(markdown)
+        let stripped = try strippingRawHTML(markdown, checkCancellation: checkCancellation)
+        if checkCancellation { try Task.checkCancellation() }
         guard let parsed = try? AttributedString(markdown: stripped, options: options) else {
             // A document the parser refuses still shows as readable text.
             return wrap("<pre>\(escaped(markdown))</pre>")
@@ -23,6 +37,7 @@ public enum MarkdownRenderer {
         var open: [(component: PresentationIntent.IntentType, tag: String?)] = []
 
         for run in parsed.runs {
+            if checkCancellation { try Task.checkCancellation() }
             let text = String(parsed[run.range].characters)
             // Outermost-first (components come innermost-first).
             let stack = (run.presentationIntent?.components ?? []).reversed()
@@ -108,9 +123,16 @@ public enum MarkdownRenderer {
     /// "<a id=…> on screen" defect) — EXCEPT inside code fences and inline
     /// code spans: code examples keep their tags and render escaped.
     static func strippingRawHTML(_ markdown: String) -> String {
+        (try? strippingRawHTML(markdown, checkCancellation: false)) ?? markdown
+    }
+
+    private static func strippingRawHTML(
+        _ markdown: String, checkCancellation: Bool
+    ) throws -> String {
         var out: [String] = []
         var inFence = false
         for line in markdown.components(separatedBy: "\n") {
+            if checkCancellation { try Task.checkCancellation() }
             if line.trimmingCharacters(in: .whitespaces).hasPrefix("```") {
                 inFence.toggle()
                 out.append(line)

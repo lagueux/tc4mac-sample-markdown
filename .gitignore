@@ -1,7 +1,7 @@
 .DS_Store
 /.build
 /Packages
-Markdown.tcplugin/
+Markdown.tc4mplugin/
 
 # Secrets — never commit keys or credentials
 .env

@@ -9,7 +9,7 @@
   - `Sources/MarkdownPlugin/main.swift` — implements `MarkdownViewer: ViewerPlugin` (`priority(forFileAt:prefix:)` and `render(fileAt:options:)`) and launches `PluginServer(id: "com.tc4mac.sample.markdown", ...).run()`.
   - `Sources/MarkdownPlugin/MarkdownRenderer.swift` — pure Markdown-to-HTML converter built on Foundation's CommonMark parser; strips raw HTML outside code spans, escapes emitted output, and checks `Task.checkCancellation()` across lines and runs.
   - `Tests/MarkdownPluginTests/` — Swift Testing suites (`MarkdownRendererTests`, `MarkdownViewerTests`) covering Markdown conversion, HTML sanitization, Quick View output, cooperative cancellation, and live `PluginServer` pipe behavior.
-  - `make-plugin.sh` & `tcplugin.icns` — builds `Markdown.tcplugin` with the sealed bundle layout (`Contents/Info.plist`, `Contents/MacOS/Markdown`, `Contents/Resources/manifest.json`, `Contents/Resources/tcplugin.icns`), optionally signed via `SIGN_IDENTITY`.
+  - `make-plugin.sh` & `tc4mplugin.icns` — builds `Markdown.tc4mplugin` with the sealed bundle layout (`Contents/Info.plist`, `Contents/MacOS/Markdown`, `Contents/Resources/manifest.json`, `Contents/Resources/tc4mplugin.icns`), optionally signed via `SIGN_IDENTITY`.
 - **CI:** No `.github/workflows/` are configured in this repository; run `swift test` locally before pushing.
 
 ## Project Links
@@ -23,8 +23,8 @@
 |---|---|
 | Build (debug) | `swift build` |
 | Run full test suite (preflight before push) | `swift test` |
-| Build release `.tcplugin` bundle | `./make-plugin.sh` |
-| Build debug `.tcplugin` bundle | `./make-plugin.sh debug` |
+| Build release `.tc4mplugin` bundle | `./make-plugin.sh` |
+| Build debug `.tc4mplugin` bundle | `./make-plugin.sh debug` |
 | Build and Developer-ID-sign bundle | `SIGN_IDENTITY="Developer ID Application: …" ./make-plugin.sh` |
 
 ## Hard Invariants
@@ -37,4 +37,4 @@
 - **SDK-only dependency and `PluginServer` entry point:** depend only on `tc4mac-plugin-sdk` and Foundation; convert documents to host-renderable `ViewerContent` and let `PluginServer` own framing, handshake, dispatch, and cancellation.
 - **Untrusted input sanitization:** treat every input document as untrusted — strip raw HTML outside code spans and escape all emitted HTML so Markdown files cannot inject markup or scripts.
 - **Honest priority and cooperative cancellation:** claim `.md`/`.markdown`/`.mdown` as `.preferred`, `# ` prefixes as `.fallback`, and `.decline` everything else; check `Task.checkCancellation()` during rendering so host `cancel` stops cleanly with `PluginError.cancelled`.
-- **Sealed bundle and manifest parity:** keep `Contents/Resources/manifest.json` (`id`: `com.tc4mac.sample.markdown`, `types`: `["viewer"]`, `extensions`: `["md", "markdown", "mdown"]`) aligned with `main.swift`, and never commit `Markdown.tcplugin/`.
+- **Sealed bundle and manifest parity:** keep `Contents/Resources/manifest.json` (`id`: `com.tc4mac.sample.markdown`, `types`: `["viewer"]`, `extensions`: `["md", "markdown", "mdown"]`) aligned with `main.swift`, and never commit `Markdown.tc4mplugin/`.

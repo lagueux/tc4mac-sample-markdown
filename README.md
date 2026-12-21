@@ -10,7 +10,7 @@ Markdown files render as a formatted page in Lister (F3) and Quick View (⌃Q).
 ./make-plugin.sh
 ```
 
-That produces `Markdown.tcplugin`. In tc4mac open **Configuration ▸ Plugins ▸
+That produces `Markdown.tc4mplugin`. In tc4mac open **Configuration ▸ Plugins ▸
 Install…**, choose it, then switch it on.
 
 ## What to look at
